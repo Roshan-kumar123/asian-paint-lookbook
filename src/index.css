@@ -1,0 +1,144 @@
+@import url('https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,400;1,9..144,500&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Noto+Sans+Devanagari:wght@400;500;600;700&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ── CSS custom properties — identical to original HTML ── */
+:root {
+  --bg:          #FFFFFF;
+  --bg-2:        #FFF8E7;
+  --bg-3:        #FFF3D1;
+  --panel:       #FFFFFF;
+  --ink:         #0F1115;
+  --ink-2:       #3A3D44;
+  --muted:       #8A8E96;
+  --line:        rgba(15,17,21,0.10);
+  --line-soft:   rgba(15,17,21,0.06);
+  --yellow:      #FFC528;
+  --yellow-hov:  #F2B400;
+  --yellow-soft: #FFE9A3;
+  --accent:      #E86A2C;
+  --ap-red:      #F03F35;
+  --success:     #1F8A4C;
+  --danger:      #D13A2B;
+}
+
+/* ── Perfect viewport fit — no scroll ever ── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html, body {
+  height: 100%;
+  overflow: hidden;   /* matches original — body never scrolls */
+  background: var(--bg);
+  color: var(--ink);
+  font-family: 'Inter', system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  letter-spacing: -0.005em;
+}
+
+#root {
+  height: 100vh;
+  width: 100vw;
+  display: flex;
+  flex-direction: column;
+  /* no overflow:hidden here — lets inner sections scroll when needed */
+}
+
+/* ── Typography helpers ── */
+.font-serif  { font-family: 'Fraunces', Georgia, serif; }
+.font-mono   { font-family: 'JetBrains Mono', monospace; }
+.font-sans   { font-family: 'Inter', system-ui, sans-serif; }
+
+body.hi .font-serif { font-family: 'Noto Sans Devanagari', serif; font-weight: 600; }
+body.hi .font-mono  { font-family: 'Noto Sans Devanagari', sans-serif; letter-spacing: 0 !important; }
+
+/* ── Shimmer ── */
+.shimmer-bg {
+  background: linear-gradient(90deg, #EEE 0%, #FAFAFA 50%, #EEE 100%);
+  background-size: 200% 100%;
+  animation: shimmer 1.4s ease-in-out infinite;
+}
+
+/* ── Yellow CTA — exact match to original ── */
+.cta-yellow {
+  background: var(--yellow);
+  color: var(--ink);
+  border: none;
+  box-shadow: 0 1px 0 rgba(0,0,0,.04), 0 4px 16px rgba(255,197,40,.35);
+  transition: all .15s;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  cursor: pointer;
+  font-family: inherit;
+}
+.cta-yellow:hover:not(:disabled) {
+  background: var(--yellow-hov);
+  transform: translateY(-1px);
+  box-shadow: 0 2px 0 rgba(0,0,0,.05), 0 8px 20px rgba(255,197,40,.45);
+}
+.cta-yellow:disabled {
+  background: #F3F4F6;
+  color: #B8BCC4;
+  box-shadow: none;
+  cursor: not-allowed;
+}
+
+/* ── Scrollbar — thin ── */
+::-webkit-scrollbar { width: 4px; height: 4px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: rgba(15,17,21,0.15); border-radius: 999px; }
+
+/* ── Focus — buttons get yellow outline for keyboard nav, inputs use custom border ── */
+button:focus-visible {
+  outline: 2px solid var(--yellow);
+  outline-offset: 2px;
+}
+input {
+  outline: none;   /* inputs use their own custom border-bottom indicator */
+}
+input:focus-visible {
+  outline: none;
+}
+
+/* ── Keyframes ── */
+@keyframes shimmer {
+  0%   { background-position: -200% 0; }
+  100% { background-position:  200% 0; }
+}
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(4px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+@keyframes pop {
+  0%   { transform: scale(.85); opacity: 0; }
+  100% { transform: scale(1);   opacity: 1; }
+}
+@keyframes slideUp {
+  from { opacity: 0; transform: translateY(20px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+@keyframes slideDown {
+  from { opacity: 0; transform: translateY(-12px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+@keyframes pulseOpacity {
+  0%, 100% { opacity: .4; }
+  50%       { opacity: 1; }
+}
+@keyframes pulseYellow {
+  0%, 100% { box-shadow: 0 0 0 0   rgba(255,197,40,.5); }
+  50%       { box-shadow: 0 0 0 6px rgba(255,197,40,0); }
+}
+
+/* ── Animation utility classes ── */
+.animate-fadeIn  { animation: fadeIn .4s ease-out both; }
+.animate-pop     { animation: pop .3s cubic-bezier(.2,.9,.3,1.2) both; }
+.animate-slideDown { animation: slideDown .3s ease-out both; }
+.animate-slideUp { animation: slideUp .5s cubic-bezier(.2,.8,.2,1) both; }

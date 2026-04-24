@@ -1,0 +1,877 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<title>Interior Lookbook — Composer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Inter:wght@400;500;600;700&family=Noto+Sans+Devanagari:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#FFFFFF;
+    --bg-2:#FFF8E7;
+    --bg-3:#FFF3D1;
+    --panel:#FFFFFF;
+    --ink:#0F1115;
+    --ink-2:#3A3D44;
+    --muted:#8A8E96;
+    --line:rgba(15,17,21,.10);
+    --line-soft:rgba(15,17,21,.06);
+    --yellow:#FFC528;
+    --yellow-hov:#F2B400;
+    --yellow-soft:#FFE9A3;
+    --accent:#E86A2C;
+    --success:#1F8A4C;
+    --danger:#D13A2B;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%;overflow:hidden}
+  body{
+    background:var(--bg);
+    color:var(--ink);
+    font-family:'Inter', system-ui, sans-serif;
+    -webkit-font-smoothing:antialiased;
+    letter-spacing:-0.005em;
+  }
+  body.hi{font-family:'Noto Sans Devanagari','Inter',system-ui,sans-serif}
+  #root{height:100vh;width:100vw;display:flex;flex-direction:column}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  @keyframes shimmer{0%{background-position:-200% 0}100%{background-position:200% 0}}
+  @keyframes fadeIn{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}
+  @keyframes pop{0%{transform:scale(.85);opacity:0}100%{transform:scale(1);opacity:1}}
+  @keyframes slideUp{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+  @keyframes slideDown{from{opacity:0;transform:translateY(-12px)}to{opacity:1;transform:translateY(0)}}
+  @keyframes pulse{0%,100%{opacity:.4}50%{opacity:1}}
+  @keyframes pulseYellow{0%,100%{box-shadow:0 0 0 0 rgba(255,197,40,.5)}50%{box-shadow:0 0 0 6px rgba(255,197,40,0)}}
+  .shimmer{background:linear-gradient(90deg,#EEE 0%,#FAFAFA 50%,#EEE 100%);background-size:200% 100%;animation:shimmer 1.4s ease-in-out infinite}
+  .fade-in{animation:fadeIn .4s ease-out both}
+  .pop{animation:pop .3s cubic-bezier(.2,.9,.3,1.2) both}
+  .slide-up{animation:slideUp .5s cubic-bezier(.2,.8,.2,1) both}
+  .slide-down{animation:slideDown .3s ease-out both}
+  button:focus-visible,input:focus-visible{outline:2px solid var(--yellow);outline-offset:2px}
+  .serif{font-family:'Fraunces',Georgia,serif}
+  body.hi .serif{font-family:'Noto Sans Devanagari',serif;font-weight:600}
+  .mono{font-family:'JetBrains Mono',monospace}
+  body.hi .mono{font-family:'Noto Sans Devanagari',sans-serif;letter-spacing:0 !important}
+
+  /* Yellow AP-style CTA */
+  .cta-yellow{
+    background: var(--yellow);
+    color: var(--ink);
+    border:none;
+    box-shadow: 0 1px 0 rgba(0,0,0,.04), 0 4px 16px rgba(255,197,40,.35);
+    transition: all .15s;
+    font-weight:600;
+  }
+  .cta-yellow:hover:not(:disabled){ background: var(--yellow-hov); transform: translateY(-1px); box-shadow: 0 2px 0 rgba(0,0,0,.05), 0 8px 20px rgba(255,197,40,.45);}
+  .cta-yellow:disabled{ background:#F3F4F6; color:#B8BCC4; box-shadow:none; cursor:not-allowed;}
+</style>
+</head>
+<body>
+<div id="root"></div>
+
+<script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+
+<script type="text/babel" data-presets="react">
+const { useState, useRef, useEffect, useMemo } = React;
+
+/* ---------- i18n — casual Hinglish-style Hindi ---------- */
+const dict = {
+  en: {
+    brand:'Lookbook', composer:'Composer',
+    reset:'Reset', studio:'STUDIO',
+    workspace:'Workspace · Upload',
+    compose_a:'Compose', compose_em:'ten', compose_b:'moments',
+    desc:'Each upload is auto-enhanced for print. The original is kept beside every frame.',
+    placed:'Frames placed',
+    intake:'Intake', upload_img:'Upload imagery',
+    drop_here:'Drop files here',
+    browse_hint:'or browse — batch up to 10, or one at a time.',
+    formats:'JPG · PNG · HEIC · ≤ 25MB',
+    progress:'Progress',
+    agency:'Agency name',
+    agency_ph:'Meridian Interiors',
+    appears:'APPEARS ON COVER & FOOTER',
+    saved:'Saved',
+    generate:'Generate Lookbook',
+    composing:'Composing your lookbook…',
+    ready_chip_n:'frames ready',
+    ready_chip_one:'frame ready',
+    agency_set:'Agency set', agency_pending:'Agency pending',
+    enhancing:'enhancing', enhance_failed:'Enhance failed', retry:'Retry',
+    slot:'Slot',
+    original:'Original', enhanced:'Enhanced',
+    compare:'Compare',
+    compare_heading:'Original vs Enhanced',
+    drag_compare:'Drag the handle to compare · Esc to close',
+    banner_both:'To generate your lookbook, add at least 1 image and enter your agency name.',
+    banner_img:'Add at least 1 image to generate your lookbook.',
+    banner_agency:'Enter your agency name to generate your lookbook.',
+    preview_title:'Lookbook Preview', vol:'Vol. 01',
+    export:'Export PDF', start_new:'Start new',
+    frames:'frames', frame:'Frame',
+    selected_frame:'Frame',
+    of:'of',
+    step_image:'Image', step_agency:'Agency', step_generate:'Generate',
+    cap:['Hero room','Morning light','Textile study','Ceramic detail','Warm corner','Stone + wood','Evening glow','Atrium view','Material edit','Still life'],
+    desc_:[
+      'Opening spread — sets palette and scale.',
+      'Soft light across a reading nook.',
+      'Close crop on linen, wool, and jute.',
+      'Handthrown ceramics against limewash.',
+      'Terracotta accent against ivory plaster.',
+      'Natural stone counter with oak joinery.',
+      'Lamp-lit dining at dusk, sculptural.',
+      'Double-height volume, dressed for scale.',
+      'Flat-lay of swatches and finishes.',
+      'Tabletop still — the final breath.'
+    ],
+  },
+  hi: {
+    brand:'लुकबुक', composer:'कम्पोज़र',
+    reset:'रीसेट', studio:'स्टूडियो',
+    workspace:'वर्कस्पेस · अपलोड',
+    compose_a:'बनाइए', compose_em:'दस', compose_b:'फ़्रेम',
+    desc:'हर इमेज ऑटोमैटिकली प्रिंट के लिए एन्हांस हो जाती है। ओरिजिनल इमेज भी हर फ़्रेम के साथ सेव रहती है।',
+    placed:'फ़्रेम जोड़े गए',
+    intake:'अपलोड', upload_img:'इमेज अपलोड करें',
+    drop_here:'यहाँ फ़ाइल ड्रॉप करें',
+    browse_hint:'या ब्राउज़ करें — एक साथ 10, या एक-एक करके।',
+    formats:'JPG · PNG · HEIC · ≤ 25MB',
+    progress:'प्रोग्रेस',
+    agency:'एजेंसी का नाम',
+    agency_ph:'मेरिडियन इंटीरियर्स',
+    appears:'कवर और फ़ुटर पर दिखेगा',
+    saved:'सेव',
+    generate:'लुकबुक बनाएँ',
+    composing:'आपकी लुकबुक बन रही है…',
+    ready_chip_n:'फ़्रेम तैयार',
+    ready_chip_one:'फ़्रेम तैयार',
+    agency_set:'एजेंसी सेट है', agency_pending:'एजेंसी बाकी है',
+    enhancing:'एन्हांस हो रहा', enhance_failed:'एन्हांस नहीं हो पाया', retry:'फिर कोशिश',
+    slot:'स्लॉट',
+    original:'ओरिजिनल', enhanced:'एन्हांस्ड',
+    compare:'कंपेयर',
+    compare_heading:'ओरिजिनल vs एन्हांस्ड',
+    drag_compare:'कंपेयर करने के लिए हैंडल स्लाइड करें · बंद करने के लिए Esc',
+    banner_both:'लुकबुक बनाने के लिए कम-से-कम 1 इमेज डालें और एजेंसी का नाम भरें।',
+    banner_img:'लुकबुक बनाने के लिए कम-से-कम 1 इमेज डालें।',
+    banner_agency:'लुकबुक बनाने के लिए एजेंसी का नाम भरें।',
+    preview_title:'लुकबुक प्रीव्यू', vol:'Vol. 01',
+    export:'PDF डाउनलोड', start_new:'नया बनाएँ',
+    frames:'फ़्रेम', frame:'फ़्रेम',
+    selected_frame:'फ़्रेम',
+    of:'में से',
+    step_image:'इमेज', step_agency:'एजेंसी', step_generate:'जेनरेट',
+    cap:['मेन रूम','मॉर्निंग लाइट','टेक्सटाइल डिटेल','सेरेमिक डिटेल','वॉर्म कॉर्नर','स्टोन + वुड','ईवनिंग ग्लो','एट्रियम व्यू','मटीरियल बोर्ड','स्टिल लाइफ़'],
+    desc_:[
+      'ओपनिंग स्प्रेड — यहीं से लुक और स्केल सेट होता है।',
+      'रीडिंग नुक पर सॉफ़्ट नेचुरल लाइट।',
+      'लिनन, वूल और जूट का क्लोज़-अप शॉट।',
+      'लाइमवॉश वॉल पर हैंडमेड सेरेमिक्स।',
+      'आइवरी प्लास्टर पर टेराकोटा एक्सेंट।',
+      'ओक जॉइनरी के साथ नेचुरल स्टोन काउंटर।',
+      'शाम को दीया-लाइट वाला डाइनिंग एरिया।',
+      'डबल-हाइट वॉल्यूम, स्केल के लिए स्टाइल किया हुआ।',
+      'स्वॉच और फ़िनिश का फ़्लैट-ले।',
+      'टेबलटॉप स्टिल — फ़ाइनल शॉट।'
+    ],
+  }
+};
+
+const LangCtx = React.createContext({lang:'en', t: dict.en});
+
+/* ---------- Icons ---------- */
+const Ico = {
+  plus: (p)=>(<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" {...p}><path d="M12 5v14M5 12h14"/></svg>),
+  upload: (p)=>(<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" {...p}><path d="M12 16V4M6 10l6-6 6 6M4 20h16"/></svg>),
+  x: (p)=>(<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" {...p}><path d="M6 6l12 12M18 6L6 18"/></svg>),
+  check: (p)=>(<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" {...p}><path d="M4 12l6 6L20 6"/></svg>),
+  sparkle:(p)=>(<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" {...p}><path d="M12 3l1.8 4.8L18.6 9.6 13.8 11.4 12 16.2 10.2 11.4 5.4 9.6 10.2 7.8 12 3z"/></svg>),
+  download:(p)=>(<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" {...p}><path d="M12 4v12M6 10l6 6 6-6M4 20h16"/></svg>),
+  compare:(p)=>(<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" {...p}><path d="M12 3v18M5 8l-3 3 3 3M19 8l3 3-3 3"/></svg>),
+  retry:(p)=>(<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" {...p}><path d="M3 12a9 9 0 0 1 15-6.7L21 8M21 3v5h-5M21 12a9 9 0 0 1-15 6.7L3 16M3 21v-5h5"/></svg>),
+  info:(p)=>(<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" {...p}><circle cx="12" cy="12" r="9"/><path d="M12 8h.01M11 12h1v5h1"/></svg>),
+  arrowL:(p)=>(<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" {...p}><path d="M15 18l-6-6 6-6"/></svg>),
+  arrowR:(p)=>(<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" {...p}><path d="M9 18l6-6-6-6"/></svg>),
+};
+
+/* ---------- Original Brand Mark (LB monogram — not Asian Paints logo) ---------- */
+function BrandMark({size=40}){
+  return (
+    <div style={{position:'relative',width:size,height:size,flex:'0 0 auto'}}>
+      <svg viewBox="0 0 44 44" width={size} height={size} style={{display:'block'}}>
+        <defs>
+          <linearGradient id="lbGrad" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stopColor="#FFD34D"/>
+            <stop offset="100%" stopColor="#FFB100"/>
+          </linearGradient>
+        </defs>
+        <rect x="0" y="0" width="44" height="44" rx="11" fill="url(#lbGrad)"/>
+        <path d="M13 13 L13 31 L21 31" stroke="#1A1A1A" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" fill="none"/>
+        <path d="M25 13 L25 31 M25 13 Q32 13 32 18 Q32 22 26 22 Q33 22 33 27 Q33 31 25 31" stroke="#1A1A1A" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" fill="none"/>
+      </svg>
+    </div>
+  );
+}
+
+/* ---------- Top Bar ---------- */
+function TopBar({onReset, stats, agency, lang, setLang}){
+  const {t} = React.useContext(LangCtx);
+  return (
+    <header style={{
+      display:'flex',alignItems:'center',justifyContent:'space-between',
+      padding:'12px 24px',borderBottom:'1px solid var(--line-soft)',
+      background:'var(--panel)',flex:'0 0 auto',height:64
+    }}>
+      <div style={{display:'flex',alignItems:'center',gap:12}}>
+        <BrandMark size={40}/>
+        <div style={{lineHeight:1.1}}>
+          <div className="serif" style={{fontSize:22,fontWeight:600,letterSpacing:'-0.02em'}}>{t.brand}</div>
+          <div className="mono" style={{fontSize:10,letterSpacing:lang==='hi'?0:'.16em',color:'var(--muted)',textTransform:lang==='hi'?'none':'uppercase',marginTop:1}}>{t.composer} · v5</div>
+        </div>
+      </div>
+
+      <div style={{
+        display:'flex',alignItems:'center',gap:14,
+        padding:'7px 16px',borderRadius:999,
+        background:'#F7F8FA',border:'1px solid var(--line-soft)',
+        fontSize:12
+      }}>
+        <StatusDot color="var(--success)" active={stats.ready>0}/>
+        <span style={{color:'var(--ink-2)'}}>
+          <strong style={{fontWeight:600,color:'var(--ink)'}}>{stats.ready}</strong> {stats.ready===1 ? t.ready_chip_one : t.ready_chip_n}
+        </span>
+        {stats.processing>0 && <>
+          <span style={{color:'var(--line)'}}>·</span>
+          <span style={{display:'flex',alignItems:'center',gap:6,color:'var(--accent)'}}>
+            <span style={{width:5,height:5,borderRadius:'50%',background:'var(--accent)',animation:'pulse 1.2s infinite'}}/>
+            {stats.processing} {t.enhancing}
+          </span>
+        </>}
+        <span style={{color:'var(--line)'}}>·</span>
+        <StatusDot color={agency?'var(--success)':'var(--muted)'} active={!!agency}/>
+        <span style={{color: agency?'var(--ink-2)':'var(--muted)'}}>{agency ? t.agency_set : t.agency_pending}</span>
+      </div>
+
+      <div style={{display:'flex',alignItems:'center',gap:12}}>
+        <div style={{display:'flex',background:'#F7F8FA',borderRadius:999,padding:3,border:'1px solid var(--line-soft)'}}>
+          {['en','hi'].map(l=>(
+            <button key={l} onClick={()=>setLang(l)} style={{
+              padding:'6px 13px',borderRadius:999,border:'none',cursor:'pointer',
+              fontFamily: l==='hi' ? "'Noto Sans Devanagari'" : 'Inter',
+              fontSize:11.5,
+              letterSpacing:l==='hi'?0:'.08em',textTransform:l==='hi'?'none':'uppercase',
+              background: lang===l ? 'var(--ink)' : 'transparent',
+              color: lang===l ? '#fff' : 'var(--ink-2)',
+              transition:'all .15s',fontWeight:600
+            }}>{l==='en'?'EN':'हिंदी'}</button>
+          ))}
+        </div>
+        <button onClick={onReset} style={{background:'transparent',border:'1px solid var(--line)',padding:'8px 14px',borderRadius:999,fontSize:12,fontFamily:'inherit',color:'var(--ink)',cursor:'pointer',fontWeight:500}}>{t.reset}</button>
+        <div style={{width:1,height:20,background:'var(--line)'}}/>
+        <div style={{display:'flex',alignItems:'center',gap:8}}>
+          <div style={{width:30,height:30,borderRadius:'50%',background:'var(--yellow)',color:'var(--ink)',display:'grid',placeItems:'center',fontSize:11,fontWeight:700}}>AK</div>
+          <div style={{fontSize:12,lineHeight:1.2}}>
+            <div style={{fontWeight:600}}>Aanya K.</div>
+            <div className="mono" style={{color:'var(--muted)',fontSize:10,letterSpacing:lang==='hi'?0:'.1em'}}>{t.studio}</div>
+          </div>
+        </div>
+      </div>
+    </header>
+  );
+}
+function StatusDot({color,active}){return <span style={{width:6,height:6,borderRadius:'50%',background:color,opacity:active?1:.4}}/>}
+
+/* ---------- Guide Banner ---------- */
+function GuideBanner({stats, agency}){
+  const {t, lang} = React.useContext(LangCtx);
+  let msg = null;
+  if(stats.ready===0 && !agency.trim()) msg = t.banner_both;
+  else if(stats.ready===0) msg = t.banner_img;
+  else if(!agency.trim()) msg = t.banner_agency;
+  if(!msg) return null;
+  return (
+    <div className="slide-down" style={{
+      display:'flex',alignItems:'center',gap:12,
+      padding:'11px 24px',
+      background:'linear-gradient(90deg, var(--bg-3), var(--bg-2))',
+      borderBottom:'1px solid rgba(255,180,0,.3)',
+      flex:'0 0 auto'
+    }}>
+      <div style={{
+        width:26,height:26,borderRadius:'50%',
+        background:'var(--ink)',color:'var(--yellow)',
+        display:'grid',placeItems:'center',flex:'0 0 auto'
+      }}>
+        <Ico.info style={{width:14,height:14}}/>
+      </div>
+      <div style={{fontSize:13.5,color:'var(--ink)',fontWeight:600,letterSpacing:'-.003em'}}>{msg}</div>
+      <div style={{flex:1}}/>
+      <div style={{display:'flex',alignItems:'center',gap:6}}>
+        <StepChip n="1" done={stats.ready>0} label={t.step_image}/>
+        <div style={{width:14,height:1,background:'rgba(15,17,21,.2)'}}/>
+        <StepChip n="2" done={!!agency.trim()} label={t.step_agency}/>
+        <div style={{width:14,height:1,background:'rgba(15,17,21,.2)'}}/>
+        <StepChip n="3" done={false} label={t.step_generate}/>
+      </div>
+    </div>
+  );
+}
+function StepChip({n,done,label}){
+  return (
+    <div style={{
+      display:'flex',alignItems:'center',gap:6,
+      padding:'3px 11px 3px 3px',
+      borderRadius:999,
+      background: done ? 'var(--ink)' : 'rgba(255,255,255,.85)',
+      border: done ? 'none' : '1px solid rgba(15,17,21,.12)',
+      color: done ? '#fff' : 'var(--ink-2)',
+      fontSize:11,fontWeight:500
+    }}>
+      <div style={{
+        width:19,height:19,borderRadius:'50%',
+        background: done ? 'var(--success)' : '#fff',
+        color: done ? '#fff' : 'var(--ink-2)',
+        display:'grid',placeItems:'center',
+        fontSize:10,fontWeight:700
+      }}>{done ? <Ico.check style={{width:10,height:10}}/> : n}</div>
+      <span style={{fontWeight:600}}>{label}</span>
+    </div>
+  );
+}
+
+/* ---------- Workspace ---------- */
+function Workspace({images, setImages, onAddFiles, onRetry, agency, setAgency, canGenerate, generating, onGenerate, stats}){
+  const {t, lang} = React.useContext(LangCtx);
+  const fileRef = useRef(null);
+  const [drag, setDrag] = useState(false);
+  const filled = images.filter(Boolean).length;
+
+  const onDrop = (e)=>{e.preventDefault(); setDrag(false); onAddFiles(e.dataTransfer.files);};
+  const removeAt = (i)=>setImages(prev=>{const c=[...prev];c[i]=null;return c;});
+
+  return (
+    <div
+      onDragOver={(e)=>{e.preventDefault();setDrag(true);}}
+      onDragLeave={()=>setDrag(false)}
+      onDrop={onDrop}
+      style={{
+        flex:1,display:'grid',
+        gridTemplateColumns:'1fr 400px',
+        minHeight:0,
+        background: drag ? 'var(--bg-2)' : 'var(--bg)',
+        transition:'background .15s'
+      }}>
+
+      <section style={{padding:'22px 30px',display:'flex',flexDirection:'column',gap:16,minHeight:0}}>
+        <div style={{display:'flex',alignItems:'flex-end',justifyContent:'space-between'}}>
+          <div>
+            <div className="mono" style={{fontSize:11,letterSpacing:lang==='hi'?0:'.16em',color:'var(--muted)',textTransform:lang==='hi'?'none':'uppercase',marginBottom:6,fontWeight:500}}>{t.workspace}</div>
+            <h1 className="serif" style={{fontWeight:600,fontSize:44,lineHeight:1.02,letterSpacing:'-0.02em'}}>
+              {t.compose_a} <span style={{fontStyle: lang==='hi'?'normal':'italic',color:'var(--accent)'}}>{t.compose_em}</span> {t.compose_b}
+            </h1>
+            <p style={{marginTop:8,color:'var(--ink-2)',fontSize:14,maxWidth:560,lineHeight:1.5}}>{t.desc}</p>
+          </div>
+          <div style={{textAlign:'right'}}>
+            <div className="serif" style={{fontSize:54,lineHeight:.9,letterSpacing:'-0.03em',fontWeight:600}}>{String(filled).padStart(2,'0')}<span style={{color:'var(--muted)',fontWeight:400}}>/10</span></div>
+            <div className="mono" style={{fontSize:10,letterSpacing:lang==='hi'?0:'.14em',color:'var(--muted)',textTransform:lang==='hi'?'none':'uppercase',marginTop:2,fontWeight:500}}>{t.placed}</div>
+          </div>
+        </div>
+
+        <div style={{flex:1,display:'grid',gridTemplateColumns:'repeat(5, 1fr)',gridTemplateRows:'repeat(2, 1fr)',gap:11,minHeight:0}}>
+          {images.map((img, i)=>(
+            <Slot key={i} idx={i} img={img}
+              onClick={()=>!img && fileRef.current.click()}
+              onRemove={()=>removeAt(i)}
+              onRetry={()=>onRetry(i)}/>
+          ))}
+        </div>
+
+        <input ref={fileRef} type="file" accept="image/*" multiple style={{display:'none'}} onChange={e=>{onAddFiles(e.target.files); e.target.value='';}}/>
+      </section>
+
+      <aside style={{
+        borderLeft:'1px solid var(--line-soft)',
+        background:'#FAFAFB',
+        padding:'22px 26px',
+        display:'flex',flexDirection:'column',gap:16,minHeight:0,overflow:'hidden'
+      }}>
+        <div>
+          <div className="mono" style={{fontSize:10,letterSpacing:lang==='hi'?0:'.18em',color:'var(--muted)',textTransform:lang==='hi'?'none':'uppercase',fontWeight:500}}>{t.intake}</div>
+          <h2 className="serif" style={{fontSize:24,fontWeight:600,marginTop:3,lineHeight:1.1,letterSpacing:'-0.01em'}}>{t.upload_img}</h2>
+        </div>
+
+        <div
+          onClick={()=>fileRef.current.click()}
+          style={{
+            border:`1.5px dashed ${drag?'var(--yellow-hov)':'rgba(15,17,21,.18)'}`,
+            borderRadius:14,padding:'18px 16px',
+            display:'flex',flexDirection:'column',alignItems:'center',gap:7,
+            cursor:'pointer',
+            background: drag ? 'rgba(255,197,40,.12)' : '#fff',
+            textAlign:'center',transition:'all .15s'
+          }}>
+          <div style={{width:40,height:40,borderRadius:'50%',background:'var(--ink)',color:'var(--yellow)',display:'grid',placeItems:'center'}}>
+            <Ico.upload style={{width:17,height:17}}/>
+          </div>
+          <div className="serif" style={{fontSize:19,fontWeight:600,letterSpacing:'-.01em'}}>{t.drop_here}</div>
+          <div style={{fontSize:12,color:'var(--muted)',lineHeight:1.4}}>{t.browse_hint}</div>
+          <div className="mono" style={{fontSize:9.5,letterSpacing:'.1em',color:'var(--muted)',fontWeight:500}}>{t.formats}</div>
+        </div>
+
+        <div>
+          <div className="mono" style={{display:'flex',justifyContent:'space-between',fontSize:10.5,letterSpacing:lang==='hi'?0:'.12em',color:'var(--muted)',textTransform:lang==='hi'?'none':'uppercase',marginBottom:6,fontWeight:500}}>
+            <span>{t.progress}</span><span>{filled*10}%</span>
+          </div>
+          <div style={{height:5,background:'#F0F1F4',borderRadius:99,overflow:'hidden'}}>
+            <div style={{width:`${filled*10}%`,height:'100%',background:'var(--yellow)',transition:'width .5s cubic-bezier(.2,.8,.2,1)',borderRadius:99}}/>
+          </div>
+        </div>
+
+        <div style={{height:1,background:'var(--line-soft)'}}/>
+
+        <div>
+          <div style={{display:'flex',justifyContent:'space-between',alignItems:'baseline',marginBottom:8}}>
+            <label className="mono" style={{fontSize:10.5,letterSpacing:lang==='hi'?0:'.16em',color:'var(--muted)',textTransform:lang==='hi'?'none':'uppercase',fontWeight:500}}>{t.agency}</label>
+            {agency && <span className="pop mono" style={{display:'flex',alignItems:'center',gap:4,fontSize:10,color:'var(--success)',letterSpacing:lang==='hi'?0:'.1em',textTransform:lang==='hi'?'none':'uppercase',fontWeight:600}}><Ico.check style={{width:11,height:11}}/> {t.saved}</span>}
+          </div>
+          <div style={{display:'flex',alignItems:'baseline',borderBottom:`2px solid ${agency?'var(--yellow)':'rgba(15,17,21,.14)'}`,paddingBottom:7,transition:'border-color .15s'}}>
+            <span className="serif" style={{fontStyle:'italic',fontSize:26,color:'var(--muted)',marginRight:8,fontWeight:400}}>—</span>
+            <input
+              value={agency}
+              onChange={e=>setAgency(e.target.value.slice(0,48))}
+              placeholder={t.agency_ph}
+              className="serif"
+              style={{flex:1,border:'none',outline:'none',background:'transparent',fontSize:26,letterSpacing:'-.01em',color:'var(--ink)',padding:'0 0 2px 0',fontWeight:600}}/>
+          </div>
+          <div className="mono" style={{display:'flex',justifyContent:'space-between',marginTop:6,fontSize:10,color:'var(--muted)',letterSpacing:lang==='hi'?0:'.06em',fontWeight:500}}>
+            <span>{t.appears}</span>
+            <span>{agency.length}/48</span>
+          </div>
+        </div>
+
+        <div style={{flex:1}}/>
+
+        <button
+          disabled={!canGenerate || generating}
+          onClick={onGenerate}
+          className="cta-yellow"
+          style={{
+            width:'100%',
+            padding:'15px 20px',borderRadius:999,
+            fontSize:14.5,fontFamily:'inherit',
+            cursor: (canGenerate && !generating) ?'pointer':'not-allowed',
+            display:'flex',alignItems:'center',justifyContent:'center',gap:10,
+            animation: (canGenerate && !generating) ? 'pulseYellow 2.2s infinite' : 'none'
+          }}>
+          {generating ? (
+            <><Spinner/> {t.composing}</>
+          ) : (
+            <><Ico.sparkle style={{width:15,height:15}}/> {t.generate} {stats.ready>0 && canGenerate && <span style={{fontWeight:500,opacity:.75}}>· {stats.ready}</span>}
+            <span style={{width:22,height:22,borderRadius:'50%',background:canGenerate?'var(--ink)':'transparent',color:'var(--yellow)',display:'grid',placeItems:'center',marginLeft:4,transition:'all .15s',opacity:canGenerate?1:0}}>
+              <Ico.arrowR style={{width:12,height:12}}/>
+            </span>
+            </>
+          )}
+        </button>
+      </aside>
+    </div>
+  );
+}
+
+function Spinner(){return <span style={{width:14,height:14,borderRadius:'50%',border:'2px solid rgba(15,17,21,.25)',borderTopColor:'var(--ink)',animation:'spin .7s linear infinite',display:'inline-block'}}/>}
+
+/* ---------- Slot (no compare on click — only remove + original PiP view) ---------- */
+function Slot({idx, img, onClick, onRemove, onRetry}){
+  const {t, lang} = React.useContext(LangCtx);
+  const [hover, setHover] = useState(false);
+
+  if(!img){
+    return (
+      <button onClick={onClick}
+        onMouseEnter={()=>setHover(true)} onMouseLeave={()=>setHover(false)}
+        style={{
+          position:'relative',
+          border:`1.5px dashed ${hover?'var(--yellow-hov)':'rgba(15,17,21,.14)'}`,
+          borderRadius:12,
+          background: hover ? 'rgba(255,197,40,.08)' : '#FAFAFB',
+          cursor:'pointer',transition:'all .15s',
+          display:'flex',flexDirection:'column',alignItems:'center',justifyContent:'center',gap:6,
+          color: hover?'var(--ink)':'var(--muted)',
+          fontFamily:'inherit'
+        }}>
+        <div style={{width:28,height:28,borderRadius:'50%',background:hover?'var(--yellow)':'#fff',border:hover?'none':'1px solid rgba(15,17,21,.1)',display:'grid',placeItems:'center',color:hover?'var(--ink)':'var(--muted)',transition:'all .15s'}}>
+          <Ico.plus style={{width:14,height:14}}/>
+        </div>
+        <div className="mono" style={{fontSize:9.5,letterSpacing:lang==='hi'?0:'.14em',textTransform:lang==='hi'?'none':'uppercase',fontWeight:600}}>{t.slot} {String(idx+1).padStart(2,'0')}</div>
+      </button>
+    );
+  }
+
+  if(img.status==='processing'){
+    return (
+      <div className="fade-in" style={{position:'relative',borderRadius:12,overflow:'hidden',background:'var(--ink)',border:'1px solid var(--line-soft)'}}>
+        <img src={img.original} style={{width:'100%',height:'100%',objectFit:'cover',filter:'blur(8px) brightness(.55)',transform:'scale(1.05)'}}/>
+        <div className="shimmer" style={{position:'absolute',inset:0,opacity:.2,mixBlendMode:'overlay'}}/>
+        <div style={{position:'absolute',inset:0,display:'flex',flexDirection:'column',alignItems:'center',justifyContent:'center',gap:8,color:'#fff'}}>
+          <div style={{width:28,height:28,borderRadius:'50%',border:'2px solid rgba(255,255,255,.25)',borderTopColor:'var(--yellow)',animation:'spin .8s linear infinite'}}/>
+          <div className="mono" style={{fontSize:9.5,letterSpacing:lang==='hi'?0:'.18em',textTransform:lang==='hi'?'none':'uppercase',opacity:.9,fontWeight:600}}>{t.enhancing}</div>
+        </div>
+        <div className="mono" style={{position:'absolute',top:8,left:8,fontSize:9,color:'#fff',background:'rgba(0,0,0,.6)',padding:'3px 8px',borderRadius:4,letterSpacing:'.16em',fontWeight:600}}>{String(idx+1).padStart(2,'0')}</div>
+      </div>
+    );
+  }
+
+  if(img.status==='failed'){
+    return (
+      <div className="fade-in" style={{position:'relative',borderRadius:12,overflow:'hidden',background:'#FFF3F2',border:'1px solid rgba(209,58,43,.2)',display:'flex',flexDirection:'column',alignItems:'center',justifyContent:'center',gap:8,padding:10}}>
+        <div className="mono" style={{fontSize:9.5,letterSpacing:lang==='hi'?0:'.16em',color:'var(--danger)',textTransform:lang==='hi'?'none':'uppercase',fontWeight:600,textAlign:'center'}}>{t.enhance_failed}</div>
+        <button onClick={onRetry} style={{padding:'6px 12px',borderRadius:999,border:'1px solid rgba(15,17,21,.15)',background:'#fff',fontSize:11,fontFamily:'inherit',cursor:'pointer',display:'flex',alignItems:'center',gap:6,fontWeight:500}}>
+          <Ico.retry style={{width:11,height:11}}/> {t.retry}
+        </button>
+        <button onClick={onRemove} style={{position:'absolute',top:6,right:6,width:22,height:22,borderRadius:'50%',background:'rgba(0,0,0,.7)',color:'#fff',border:'none',display:'grid',placeItems:'center',cursor:'pointer'}}>
+          <Ico.x style={{width:11,height:11}}/>
+        </button>
+      </div>
+    );
+  }
+
+  // READY state — no compare click; just a clean preview with enhanced badge + original PiP + remove button
+  return (
+    <div className="fade-in"
+      onMouseEnter={()=>setHover(true)} onMouseLeave={()=>setHover(false)}
+      style={{position:'relative',borderRadius:12,overflow:'hidden',background:'var(--ink)',border:'1px solid var(--line-soft)'}}>
+      <img src={img.enhanced} style={{width:'100%',height:'100%',objectFit:'cover',display:'block'}}/>
+
+      {/* Original PiP — purely informational, not clickable for compare */}
+      <div className="pop" style={{position:'absolute',top:8,left:8,width:54,height:54,borderRadius:8,overflow:'hidden',border:'2px solid rgba(255,255,255,.9)',boxShadow:'0 4px 12px rgba(0,0,0,.4)',background:'var(--ink)'}}>
+        <img src={img.original} style={{width:'100%',height:'100%',objectFit:'cover',display:'block'}}/>
+        <div className="mono" style={{position:'absolute',bottom:0,left:0,right:0,padding:'2px 4px',background:'linear-gradient(to top, rgba(0,0,0,.85), transparent)',fontSize:7,letterSpacing:lang==='hi'?0:'.16em',color:'#fff',textTransform:lang==='hi'?'none':'uppercase',textAlign:'center',fontWeight:600}}>{t.original}</div>
+      </div>
+
+      {/* Enhanced badge — yellow for AP theme */}
+      <div style={{position:'absolute',bottom:8,left:8,display:'flex',alignItems:'center',gap:5,padding:'4px 9px',background:'var(--yellow)',borderRadius:999,color:'var(--ink)'}}>
+        <Ico.sparkle style={{width:10,height:10}}/>
+        <span className="mono" style={{fontSize:8.5,letterSpacing:lang==='hi'?0:'.14em',textTransform:lang==='hi'?'none':'uppercase',fontWeight:700}}>{t.enhanced}</span>
+      </div>
+
+      {/* Index */}
+      <div className="mono" style={{position:'absolute',bottom:8,right:8,fontSize:9,letterSpacing:'.16em',color:'#fff',padding:'3px 8px',borderRadius:999,background:'rgba(0,0,0,.55)',backdropFilter:'blur(6px)',fontWeight:600}}>{String(idx+1).padStart(2,'0')} / 10</div>
+
+      {/* Remove on hover */}
+      <button onClick={(e)=>{e.stopPropagation();onRemove();}} style={{position:'absolute',top:8,right:8,width:24,height:24,borderRadius:'50%',background:'rgba(0,0,0,.7)',color:'#fff',border:'none',display:'grid',placeItems:'center',cursor:'pointer',opacity:hover?1:0,transition:'opacity .15s'}}>
+        <Ico.x style={{width:12,height:12}}/>
+      </button>
+    </div>
+  );
+}
+
+/* ---------- Compare Overlay (used only in PREVIEW) ---------- */
+function CompareOverlay({img, idx, onClose}){
+  const {t, lang} = React.useContext(LangCtx);
+  const [pos, setPos] = useState(50);
+  const ref = useRef(null);
+  const onMove = (clientX)=>{const r=ref.current.getBoundingClientRect();const p=Math.max(0,Math.min(100,((clientX-r.left)/r.width)*100));setPos(p);};
+  useEffect(()=>{const onKey=(e)=>{if(e.key==='Escape')onClose()};window.addEventListener('keydown',onKey);return ()=>window.removeEventListener('keydown',onKey);},[]);
+
+  return (
+    <div onClick={onClose} style={{position:'fixed',inset:0,background:'rgba(15,17,21,.75)',backdropFilter:'blur(8px)',display:'grid',placeItems:'center',zIndex:60,animation:'fadeIn .2s ease-out'}}>
+      <div onClick={e=>e.stopPropagation()} className="slide-up" style={{width:'min(900px, 85vw)',maxHeight:'85vh',background:'#fff',borderRadius:16,padding:22,display:'flex',flexDirection:'column',gap:14,boxShadow:'0 24px 64px -16px rgba(0,0,0,.5)'}}>
+        <div style={{display:'flex',justifyContent:'space-between',alignItems:'center'}}>
+          <div>
+            <div className="mono" style={{fontSize:10,letterSpacing:lang==='hi'?0:'.16em',color:'var(--muted)',textTransform:lang==='hi'?'none':'uppercase',fontWeight:500}}>{t.compare} · {t.frame} {String(idx+1).padStart(2,'0')}</div>
+            <div className="serif" style={{fontSize:26,marginTop:2,fontWeight:600,letterSpacing:'-.01em'}}>{t.compare_heading}</div>
+          </div>
+          <button onClick={onClose} style={{width:34,height:34,borderRadius:'50%',background:'#F3F4F6',border:'none',cursor:'pointer',display:'grid',placeItems:'center'}}>
+            <Ico.x style={{width:14,height:14}}/>
+          </button>
+        </div>
+        <div ref={ref}
+          onMouseMove={e=>e.buttons===1 && onMove(e.clientX)}
+          onMouseDown={e=>onMove(e.clientX)}
+          onTouchMove={e=>onMove(e.touches[0].clientX)}
+          style={{position:'relative',width:'100%',height:'55vh',borderRadius:10,overflow:'hidden',background:'var(--ink)',cursor:'ew-resize',userSelect:'none'}}>
+          <img src={img.enhanced} style={{position:'absolute',inset:0,width:'100%',height:'100%',objectFit:'cover'}}/>
+          <div style={{position:'absolute',inset:0,width:`${pos}%`,overflow:'hidden'}}>
+            <img src={img.original} style={{position:'absolute',left:0,top:0,width:`${100/(pos/100)}%`,height:'100%',objectFit:'cover'}}/>
+          </div>
+          <div style={{position:'absolute',left:`${pos}%`,top:0,bottom:0,width:2,background:'var(--yellow)',boxShadow:'0 0 20px rgba(0,0,0,.5)'}}>
+            <div style={{position:'absolute',top:'50%',left:'50%',transform:'translate(-50%,-50%)',width:40,height:40,borderRadius:'50%',background:'var(--yellow)',display:'grid',placeItems:'center',boxShadow:'0 4px 14px rgba(0,0,0,.3)'}}>
+              <Ico.compare style={{width:18,height:18,color:'var(--ink)'}}/>
+            </div>
+          </div>
+          <div className="mono" style={{position:'absolute',top:12,left:12,padding:'5px 10px',borderRadius:999,background:'rgba(0,0,0,.7)',color:'#fff',fontSize:9.5,letterSpacing:lang==='hi'?0:'.14em',textTransform:lang==='hi'?'none':'uppercase',fontWeight:600}}>{t.original}</div>
+          <div className="mono" style={{position:'absolute',top:12,right:12,padding:'5px 10px',borderRadius:999,background:'var(--yellow)',color:'var(--ink)',fontSize:9.5,letterSpacing:lang==='hi'?0:'.14em',textTransform:lang==='hi'?'none':'uppercase',fontWeight:700}}>{t.enhanced}</div>
+        </div>
+        <div className="mono" style={{display:'flex',justifyContent:'center',gap:6,fontSize:10,letterSpacing:lang==='hi'?0:'.14em',color:'var(--muted)',textTransform:lang==='hi'?'none':'uppercase',fontWeight:500}}>{t.drag_compare}</div>
+      </div>
+    </div>
+  );
+}
+
+/* ---------- Preview ---------- */
+function PreviewOverlay({images, agency, onClose, onReset}){
+  const {t, lang} = React.useContext(LangCtx);
+  const filled = images.filter(i=>i && i.status==='ready');
+  const [selected, setSelected] = useState(0);
+  const [showOriginal, setShowOriginal] = useState(false);
+  const [compareOpen, setCompareOpen] = useState(false);
+  const today = new Date().toLocaleDateString(lang==='hi'?'hi-IN':'en-GB',{day:'2-digit',month:'short',year:'numeric'}).toUpperCase();
+
+  useEffect(()=>{
+    const onKey = (e)=>{
+      if(e.key==='Escape'){compareOpen ? setCompareOpen(false) : onClose();}
+      else if(e.key==='ArrowRight') setSelected(s=>Math.min(filled.length-1,s+1));
+      else if(e.key==='ArrowLeft') setSelected(s=>Math.max(0,s-1));
+    };
+    window.addEventListener('keydown',onKey);
+    return ()=>window.removeEventListener('keydown',onKey);
+  },[compareOpen, filled.length]);
+
+  const cur = filled[selected];
+
+  return (
+    <div style={{position:'fixed',inset:0,zIndex:40,background:'var(--bg)',animation:'fadeIn .3s ease-out',display:'flex',flexDirection:'column'}}>
+      <div style={{display:'flex',alignItems:'center',justifyContent:'space-between',padding:'12px 24px',borderBottom:'1px solid var(--line-soft)',background:'#fff',flex:'0 0 auto',height:64}}>
+        <div style={{display:'flex',alignItems:'center',gap:12}}>
+          <button onClick={onClose} style={{width:36,height:36,borderRadius:10,background:'#F3F4F6',border:'none',cursor:'pointer',display:'grid',placeItems:'center'}}>
+            <Ico.x style={{width:14,height:14}}/>
+          </button>
+          <BrandMark size={36}/>
+          <div>
+            <div className="mono" style={{fontSize:10,letterSpacing:lang==='hi'?0:'.16em',color:'var(--muted)',textTransform:lang==='hi'?'none':'uppercase',fontWeight:500}}>{t.preview_title} · {t.vol}</div>
+            <div className="serif" style={{fontSize:22,fontWeight:600,marginTop:1,letterSpacing:'-0.01em'}}>{agency}</div>
+          </div>
+        </div>
+
+        <div className="mono" style={{display:'flex',alignItems:'center',gap:10,padding:'8px 18px',background:'#F7F8FA',borderRadius:999,fontSize:12,fontWeight:500}}>
+          <span style={{color:'var(--muted)'}}>{t.selected_frame}</span>
+          <span style={{fontWeight:700,color:'var(--ink)'}}>{String(selected+1).padStart(2,'0')}</span>
+          <span style={{color:'var(--muted)'}}>{t.of}</span>
+          <span style={{color:'var(--muted)'}}>{String(filled.length).padStart(2,'0')}</span>
+        </div>
+
+        <div style={{display:'flex',gap:10}}>
+          <button style={{padding:'9px 16px',borderRadius:999,background:'#fff',border:'1px solid var(--line)',fontSize:12.5,cursor:'pointer',display:'flex',alignItems:'center',gap:6,fontFamily:'inherit',fontWeight:500}}>
+            <Ico.download style={{width:13,height:13}}/> {t.export}
+          </button>
+          <button onClick={onReset} className="cta-yellow" style={{padding:'9px 16px',borderRadius:999,fontSize:12.5,cursor:'pointer',fontFamily:'inherit'}}>{t.start_new}</button>
+        </div>
+      </div>
+
+      <div style={{flex:1,display:'flex',flexDirection:'column',minHeight:0,padding:'16px 28px 12px'}}>
+        <div style={{flex:1,minHeight:0,display:'grid',gridTemplateColumns:'1fr',gridTemplateRows:'1fr auto',gap:12}}>
+          <div style={{position:'relative',borderRadius:14,overflow:'hidden',background:'#0E0B08',boxShadow:'0 20px 40px -16px rgba(0,0,0,.3)',display:'flex',alignItems:'center',justifyContent:'center'}}>
+            {cur && (
+              <>
+                <img key={selected+'-'+(showOriginal?'o':'e')} className="fade-in" src={showOriginal ? cur.original : cur.enhanced} style={{maxWidth:'100%',maxHeight:'100%',width:'100%',height:'100%',objectFit:'contain',display:'block'}}/>
+
+                <NavBtn side="left" disabled={selected===0} onClick={()=>setSelected(s=>Math.max(0,s-1))}/>
+                <NavBtn side="right" disabled={selected===filled.length-1} onClick={()=>setSelected(s=>Math.min(filled.length-1,s+1))}/>
+
+                <button onClick={()=>setCompareOpen(true)} className="pop" style={{position:'absolute',top:14,left:14,width:76,height:76,borderRadius:10,overflow:'hidden',border:'2px solid var(--yellow)',boxShadow:'0 6px 18px rgba(0,0,0,.45)',background:'var(--ink)',cursor:'pointer',padding:0}}>
+                  <img src={cur.original} style={{width:'100%',height:'100%',objectFit:'cover',display:'block'}}/>
+                  <div className="mono" style={{position:'absolute',bottom:0,left:0,right:0,padding:'3px',background:'linear-gradient(to top, rgba(0,0,0,.9), transparent)',fontSize:8,letterSpacing:lang==='hi'?0:'.16em',color:'#fff',textTransform:lang==='hi'?'none':'uppercase',textAlign:'center',fontWeight:600}}>{t.original}</div>
+                </button>
+
+                <div style={{position:'absolute',top:14,right:14,display:'flex',gap:8}}>
+                  <div style={{display:'flex',background:'rgba(0,0,0,.6)',backdropFilter:'blur(10px)',borderRadius:999,padding:3}}>
+                    {[['e',t.enhanced],['o',t.original]].map(([k,lbl])=>(
+                      <button key={k} onClick={()=>setShowOriginal(k==='o')} style={{
+                        padding:'6px 12px',borderRadius:999,border:'none',cursor:'pointer',
+                        fontFamily: lang==='hi' ? "'Noto Sans Devanagari'" : 'JetBrains Mono',
+                        fontSize:10.5,letterSpacing:lang==='hi'?0:'.12em',textTransform:lang==='hi'?'none':'uppercase',
+                        background: (k==='o')===showOriginal ? 'var(--yellow)' : 'transparent',
+                        color: (k==='o')===showOriginal ? 'var(--ink)' : '#fff',
+                        fontWeight:700,transition:'all .15s'
+                      }}>{lbl}</button>
+                    ))}
+                  </div>
+                  <button onClick={()=>setCompareOpen(true)} className="mono" style={{display:'flex',alignItems:'center',gap:6,padding:'6px 12px',borderRadius:999,background:'#fff',color:'var(--ink)',border:'none',fontSize:10.5,letterSpacing:lang==='hi'?0:'.12em',textTransform:lang==='hi'?'none':'uppercase',fontWeight:700,cursor:'pointer',boxShadow:'0 4px 12px rgba(0,0,0,.2)'}}>
+                    <Ico.compare style={{width:11,height:11}}/> {t.compare}
+                  </button>
+                </div>
+
+                <div className="fade-in" style={{position:'absolute',bottom:16,left:16,right:16,display:'flex',alignItems:'flex-end',justifyContent:'space-between',gap:16}}>
+                  <div style={{background:'rgba(0,0,0,.62)',backdropFilter:'blur(14px)',padding:'12px 16px',borderRadius:12,color:'#fff',maxWidth:'65%'}}>
+                    <div className="mono" style={{fontSize:9,letterSpacing:lang==='hi'?0:'.2em',opacity:.75,textTransform:lang==='hi'?'none':'uppercase',marginBottom:3,fontWeight:600,color:'var(--yellow)'}}>
+                      {String(selected+1).padStart(2,'0')} · {t.frame}
+                    </div>
+                    <div className="serif" style={{fontSize:21,fontWeight:600,letterSpacing:'-.01em',lineHeight:1.15}}>{t.cap[selected] || `${t.frame} ${selected+1}`}</div>
+                    <div style={{fontSize:12,marginTop:3,opacity:.85,lineHeight:1.4}}>{t.desc_[selected] || ''}</div>
+                  </div>
+                  <div className="mono" style={{background:'rgba(0,0,0,.62)',backdropFilter:'blur(14px)',padding:'8px 12px',borderRadius:10,color:'#fff',fontSize:10,letterSpacing:lang==='hi'?0:'.14em',textTransform:lang==='hi'?'none':'uppercase',textAlign:'right',lineHeight:1.6,fontWeight:500}}>
+                    <div>© {agency}</div>
+                    <div style={{opacity:.7}}>{today}</div>
+                  </div>
+                </div>
+              </>
+            )}
+          </div>
+
+          <div style={{display:'flex',gap:7,overflowX:'auto',padding:'3px 2px'}}>
+            {filled.map((img,i)=>(
+              <button key={i} onClick={()=>setSelected(i)} style={{
+                flex:'0 0 auto',width:88,height:68,borderRadius:8,overflow:'hidden',
+                border:selected===i?'2.5px solid var(--yellow)':'2.5px solid transparent',
+                background:'var(--ink)',cursor:'pointer',padding:0,position:'relative',
+                boxShadow: selected===i ? '0 4px 14px rgba(255,197,40,.45)' : '0 1px 3px rgba(0,0,0,.08)',
+                transition:'all .15s'
+              }}>
+                <img src={img.enhanced} style={{width:'100%',height:'100%',objectFit:'cover',display:'block',opacity:selected===i?1:.7}}/>
+                <div className="mono" style={{position:'absolute',bottom:3,left:4,fontSize:8,letterSpacing:'.16em',color:'#fff',textShadow:'0 1px 2px rgba(0,0,0,.8)',fontWeight:700}}>{String(i+1).padStart(2,'0')}</div>
+              </button>
+            ))}
+          </div>
+        </div>
+      </div>
+
+      {compareOpen && cur && (
+        <CompareOverlay img={cur} idx={selected} onClose={()=>setCompareOpen(false)}/>
+      )}
+    </div>
+  );
+}
+
+function NavBtn({side, disabled, onClick}){
+  return (
+    <button onClick={onClick} disabled={disabled} style={{
+      position:'absolute',[side]:16,top:'50%',transform:'translateY(-50%)',
+      width:44,height:44,borderRadius:'50%',
+      background: disabled ? 'rgba(255,255,255,.6)' : 'var(--yellow)',color:'var(--ink)',
+      border:'none',cursor: disabled?'not-allowed':'pointer',
+      display:'grid',placeItems:'center',
+      opacity: disabled?.5:1,
+      boxShadow: disabled ? 'none' : '0 4px 14px rgba(0,0,0,.3)',
+      transition:'all .15s'
+    }}>
+      {side==='left' ? <Ico.arrowL style={{width:18,height:18}}/> : <Ico.arrowR style={{width:18,height:18}}/>}
+    </button>
+  );
+}
+
+/* ---------- Enhance ---------- */
+function enhanceImage(url){
+  return new Promise((resolve)=>{
+    const img = new Image();
+    img.crossOrigin = 'anonymous';
+    img.onload = ()=>{
+      try{
+        const c = document.createElement('canvas');
+        const w = Math.min(1200, img.width); const h = Math.round(img.height * (w/img.width));
+        c.width = w; c.height = h;
+        const ctx = c.getContext('2d');
+        ctx.drawImage(img,0,0,w,h);
+        const imgData = ctx.getImageData(0,0,w,h);
+        const d = imgData.data;
+        for(let i=0;i<d.length;i+=4){
+          let r=d[i], g=d[i+1], b=d[i+2];
+          const avg=(r+g+b)/3;
+          r=avg+(r-avg)*1.18+6; g=avg+(g-avg)*1.10+1; b=avg+(b-avg)*1.05-8;
+          r=(r-128)*1.08+128; g=(g-128)*1.08+128; b=(b-128)*1.08+128;
+          d[i]=Math.max(0,Math.min(255,r)); d[i+1]=Math.max(0,Math.min(255,g)); d[i+2]=Math.max(0,Math.min(255,b));
+        }
+        ctx.putImageData(imgData,0,0);
+        c.toBlob((blob)=>resolve(URL.createObjectURL(blob)),'image/jpeg',0.92);
+      }catch(e){ resolve(url); }
+    };
+    img.onerror = ()=>resolve(url);
+    img.src = url;
+  });
+}
+
+/* ---------- App ---------- */
+function App(){
+  const [lang, setLang] = useState(()=>localStorage.getItem('lang')||'en');
+  const [images, setImages] = useState(Array(10).fill(null));
+  const [agency, setAgency] = useState('');
+  const [generating, setGenerating] = useState(false);
+  const [showPreview, setShowPreview] = useState(false);
+
+  useEffect(()=>{
+    localStorage.setItem('lang',lang);
+    document.body.classList.toggle('hi', lang==='hi');
+    document.documentElement.lang = lang;
+  },[lang]);
+
+  const t = dict[lang];
+
+  const stats = useMemo(()=>{
+    let ready=0, processing=0, failed=0;
+    images.forEach(img=>{
+      if(!img) return;
+      if(img.status==='ready') ready++;
+      else if(img.status==='processing') processing++;
+      else if(img.status==='failed') failed++;
+    });
+    return {ready, processing, failed};
+  },[images]);
+
+  const canGenerate = stats.ready>=1 && agency.trim().length>0;
+
+  const processImage = async (idx, original)=>{
+    try{
+      const enhanced = await enhanceImage(original);
+      setImages(prev=>{const c=[...prev]; if(c[idx]) c[idx]={...c[idx], enhanced, status:'ready'}; return c;});
+    }catch{
+      setImages(prev=>{const c=[...prev]; if(c[idx]) c[idx]={...c[idx], status:'failed'}; return c;});
+    }
+  };
+
+  const handleAddFiles = (fileList)=>{
+    const arr = Array.from(fileList).filter(f=>f.type.startsWith('image/'));
+    if(!arr.length) return;
+    setImages(prev=>{
+      const copy=[...prev];let i=0;
+      for(let idx=0; idx<10 && i<arr.length; idx++){
+        if(!copy[idx]){
+          const original = URL.createObjectURL(arr[i]);
+          copy[idx] = { original, enhanced:null, status:'processing', name: arr[i].name };
+          setTimeout(()=>processImage(idx, original), 400 + i*200);
+          i++;
+        }
+      }
+      return copy;
+    });
+  };
+  const handleRetry = (i)=>{
+    const img = images[i]; if(!img) return;
+    setImages(prev=>{const c=[...prev]; c[i]={...c[i], status:'processing'}; return c;});
+    setTimeout(()=>processImage(i, img.original), 300);
+  };
+  const handleGenerate = ()=>{
+    setGenerating(true);
+    setTimeout(()=>{ setGenerating(false); setShowPreview(true); }, 1400);
+  };
+  const handleReset = ()=>{
+    images.forEach(i=>{ if(i?.original) URL.revokeObjectURL(i.original); if(i?.enhanced) URL.revokeObjectURL(i.enhanced); });
+    setImages(Array(10).fill(null));
+    setAgency('');
+    setShowPreview(false);
+  };
+
+  return (
+    <LangCtx.Provider value={{lang, t}}>
+      <TopBar onReset={handleReset} stats={stats} agency={agency} lang={lang} setLang={setLang}/>
+      <GuideBanner stats={stats} agency={agency}/>
+      <Workspace
+        images={images} setImages={setImages}
+        onAddFiles={handleAddFiles} onRetry={handleRetry}
+        agency={agency} setAgency={setAgency}
+        canGenerate={canGenerate} generating={generating} onGenerate={handleGenerate}
+        stats={stats}
+      />
+      {showPreview && (
+        <PreviewOverlay images={images} agency={agency} onClose={()=>setShowPreview(false)} onReset={handleReset}/>
+      )}
+    </LangCtx.Provider>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById('root')).render(<App/>);
+</script>
+</body>
+</html>
