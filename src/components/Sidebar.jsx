@@ -151,13 +151,15 @@ export default function Sidebar({
             value={agency}
             onChange={e => setAgency(e.target.value.slice(0, APP_CONFIG.agencyMaxLen))}
             placeholder={t.agencyPlaceholder.replace('— ', '')}
+            disabled={generating}
             className="font-serif"
             style={{
               flex: 1, border: 'none', outline: 'none',
               background: 'transparent',
               fontSize: 26, letterSpacing: '-.01em',
-              color: 'var(--ink)', padding: '0 0 2px 0',
+              color: generating ? 'var(--muted)' : 'var(--ink)', padding: '0 0 2px 0',
               fontWeight: 600, fontFamily: 'Fraunces, serif',
+              cursor: generating ? 'not-allowed' : 'text',
             }}
           />
         </div>

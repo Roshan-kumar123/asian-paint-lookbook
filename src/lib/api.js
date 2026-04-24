@@ -33,12 +33,34 @@ export async function transformImage(s3Url) {
   return data.image_url
 }
 
-export async function generateLookbook(readyImages, agencyName) {
-  const images = readyImages.map((img, i) => ({
+// API #3: Save per-image metadata after transform — links image to room/finish/product
+// Called automatically after transform; user can call again when they edit the fields
+export async function addPortfolioEntry({ phoneNumber, imageUrl, originalUrl, room, finish, product }) {
+  const res = await fetch(`${BASE}/api/tools-service/portfolio/add`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      phoneNumber,
+      orgId: ORG_ID,
+      image_url: imageUrl,
+      original_url: originalUrl,
+      room_type: room || '',
+      headline: finish || '',
+      body: product || '',
+    }),
+  })
+  if (!res.ok) {
+    if (import.meta.env.DEV) console.warn(`[addPortfolioEntry] ${res.status}`)
+    throw new Error(`Portfolio add failed: ${res.status}`)
+  }
+  const data = await res.json()
+  if (!data.success) throw new Error('Portfolio add returned success=false')
+  return data
+}
+
+export async function generateLookbook(readyImages, agencyName, contactNo) {
+  const images = readyImages.map(img => ({
     image_url: img.enhanced,
-    room_type: ROOM_TYPES[i] || 'Room',
-    headline: HEADLINES[i] || '',
-    body: BODIES[i] || '',
   }))
   const res = await fetch(`${BASE}/api/tools-service/generate/direct`, {
     method: 'POST',
@@ -49,6 +71,7 @@ export async function generateLookbook(readyImages, agencyName) {
       subtitle: `by ${agencyName}`,
       customer_name: agencyName,
       site_name: 'Villa No. 17',
+      contact_no: contactNo || '',
       tagline: '',
       intro_heading: '',
       intro_body: '',
@@ -69,26 +92,6 @@ function fileToBase64(file) {
   })
 }
 
-const ROOM_TYPES = [
-  'Hero room', 'Morning light', 'Textile study', 'Ceramic detail', 'Warm corner',
-  'Stone + wood', 'Evening glow', 'Atrium view', 'Material edit', 'Still life',
-]
-const HEADLINES = [
-  'A quiet arrival', 'Soft morning', 'Woven textures', 'Ceramic study', 'Warm corner',
-  'Natural materials', 'Evening ambience', 'Open volume', 'Material palette', 'Final breath',
-]
-const BODIES = [
-  'Opening spread — sets palette and scale.',
-  'Soft light across a reading nook.',
-  'Close crop on linen, wool, and jute.',
-  'Handthrown ceramics against limewash.',
-  'Terracotta accent against ivory plaster.',
-  'Natural stone counter with oak joinery.',
-  'Lamp-lit dining at dusk, sculptural.',
-  'Double-height volume, dressed for scale.',
-  'Flat-lay of swatches and finishes.',
-  'Tabletop still — the final breath.',
-]
 
 const SYSTEM_PROMPT = `Use the provided photo as the base reference image. Do not change the wall structure, dimensions, layout, or camera angle. The painted wall must remain exactly as in the original photo because it is the hero feature of the image.
 

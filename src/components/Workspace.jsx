@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, useCallback } from 'react'
 import { useLang } from '../context/LangContext'
 import Slot from './Slot'
 import Sidebar from './Sidebar'
@@ -6,11 +6,12 @@ import SlotPreviewModal from './SlotPreviewModal'
 
 export default function Workspace({
   images, agency, setAgency, stats, canGenerate, generating,
-  isDragging, onAddFiles, onRetry, onRemove, onGenerate, onOpenPicker
+  isDragging, onAddFiles, onRetry, onRemove, onGenerate, onUpdateSlotMeta, onOpenPicker
 }) {
   const { lang, t } = useLang()
   const filled = images.filter(Boolean).length
-  const [previewSlot, setPreviewSlot] = useState(null) // { image, index }
+  const [previewSlot, setPreviewSlot] = useState(null)
+  const handlePreviewClose = useCallback(() => setPreviewSlot(null), [])
 
   return (
     <div
@@ -99,6 +100,7 @@ export default function Workspace({
               onRetry={() => onRetry(i)}
               onRemove={() => onRemove(i)}
               onPreview={img?.status === 'ready' ? () => setPreviewSlot({ image: img, index: i }) : undefined}
+              onMetaChange={img?.status === 'ready' ? (meta) => onUpdateSlotMeta(i, meta) : undefined}
             />
           ))}
         </div>
@@ -122,7 +124,7 @@ export default function Workspace({
         <SlotPreviewModal
           image={previewSlot.image}
           index={previewSlot.index}
-          onClose={() => setPreviewSlot(null)}
+          onClose={handlePreviewClose}
         />
       )}
     </div>

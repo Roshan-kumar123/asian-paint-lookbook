@@ -1,7 +1,7 @@
 import { useState, useCallback, useRef, useEffect } from 'react'
 import { LangProvider } from './context/LangContext'
 import { useAuth } from './context/AuthContext'
-import { uploadImage, transformImage, generateLookbook } from './lib/api'
+import { uploadImage, transformImage, addPortfolioEntry, generateLookbook } from './lib/api'
 import { APP_CONFIG } from './lib/config'
 import TopBar from './components/TopBar'
 import GuideBanner from './components/GuideBanner'
@@ -46,8 +46,9 @@ function AppInner() {
   const imagesRef = useRef(images)
   useEffect(() => { imagesRef.current = images }, [images])
 
-  // Process a single slot: upload → transform
+  // Process a single slot: upload → transform → save metadata
   const processSlot = useCallback(async (slotIdx, file, originalUrl) => {
+    if (!mobile) return
     try {
       const s3Url = await uploadImage(file, mobile)
 
@@ -61,10 +62,18 @@ function AppInner() {
 
       const enhancedUrl = await transformImage(s3Url)
 
+      // Save metadata entry — best-effort, don't fail the slot if this errors
+      addPortfolioEntry({
+        phoneNumber: mobile,
+        imageUrl: enhancedUrl,
+        originalUrl: s3Url,
+        room: '', finish: '', product: '',
+      }).catch(() => {/* non-blocking */})
+
       setImages(curr => {
         const c = [...curr]
         if (c[slotIdx]?.original === originalUrl) {
-          c[slotIdx] = { ...c[slotIdx], enhanced: enhancedUrl, status: 'ready' }
+          c[slotIdx] = { ...c[slotIdx], enhanced: enhancedUrl, status: 'ready', room: '', finish: '', product: '' }
         }
         return c
       })
@@ -161,6 +170,27 @@ function AppInner() {
     }
   }, [processSlot])
 
+  // Update room/finish/product for a slot and re-sync with backend
+  const handleUpdateSlotMeta = useCallback((idx, meta) => {
+    setImages(prev => {
+      const next = [...prev]
+      if (next[idx]) next[idx] = { ...next[idx], ...meta }
+      return next
+    })
+    // Re-save to backend with updated metadata (best-effort)
+    const img = imagesRef.current[idx]
+    if (img?.enhanced && img?.s3Url) {
+      addPortfolioEntry({
+        phoneNumber: mobile,
+        imageUrl: img.enhanced,
+        originalUrl: img.s3Url,
+        room:    meta.room    ?? img.room    ?? '',
+        finish:  meta.finish  ?? img.finish  ?? '',
+        product: meta.product ?? img.product ?? '',
+      }).catch(() => {/* non-blocking */})
+    }
+  }, [mobile])
+
   const handleRemove = useCallback((idx) => {
     setImages(prev => {
       const next = [...prev]
@@ -177,7 +207,7 @@ function AppInner() {
     setGenerateError(null)
     const readyImages = images.filter(i => i && i.status === 'ready')
     try {
-      const { pdfUrl: url } = await generateLookbook(readyImages, agency.trim())
+      const { pdfUrl: url } = await generateLookbook(readyImages, agency.trim(), mobile)
       setPdfUrl(url)
       setShowPreview(true)
     } catch (err) {
@@ -185,7 +215,7 @@ function AppInner() {
     } finally {
       setGenerating(false)
     }
-  }, [canGenerate, images, agency])
+  }, [canGenerate, images, agency, mobile])
 
   const handleReset = useCallback(() => {
     setImages(prev => {
@@ -277,6 +307,7 @@ function AppInner() {
         onRetry={handleRetry}
         onRemove={handleRemove}
         onGenerate={handleGenerate}
+        onUpdateSlotMeta={handleUpdateSlotMeta}
         onOpenPicker={() => {
           if (fileInputRef.current) {
             fileInputRef.current.value = ''

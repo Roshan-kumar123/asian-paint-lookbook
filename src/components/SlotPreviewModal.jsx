@@ -71,16 +71,9 @@ export default function SlotPreviewModal({ image, index, onClose }) {
             }}>
               {lang === 'hi' ? 'ओरिजिनल' : 'Original'}
             </div>
-            <div style={{
-              borderRadius: 10, overflow: 'hidden',
-              background: 'var(--ink)',
-              aspectRatio: '4/3',
-            }}>
-              <img
-                src={image.original}
-                alt="Original"
-                style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }}
-              />
+            <div style={{ borderRadius: 10, overflow: 'hidden', background: 'var(--ink)', aspectRatio: '4/3' }}>
+              <img src={image.original} alt="Original"
+                style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }} />
             </div>
           </div>
 
@@ -96,16 +89,9 @@ export default function SlotPreviewModal({ image, index, onClose }) {
               <SparkleIcon style={{ width: 9, height: 9 }} />
               {lang === 'hi' ? 'एन्हांस्ड' : 'Enhanced'}
             </div>
-            <div style={{
-              borderRadius: 10, overflow: 'hidden',
-              background: 'var(--ink)',
-              aspectRatio: '4/3',
-            }}>
-              <img
-                src={image.enhanced || image.original}
-                alt="Enhanced"
-                style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }}
-              />
+            <div style={{ borderRadius: 10, overflow: 'hidden', background: 'var(--ink)', aspectRatio: '4/3' }}>
+              <img src={image.enhanced || image.original} alt="Enhanced"
+                style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }} />
             </div>
           </div>
         </div>
